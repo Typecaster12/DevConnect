@@ -8,7 +8,6 @@ import { getLikesDetails } from "../utils/likeDetails.js";
 export const fetchPost = async (req, res) => {
     try {
         const userId = req.user?.id;
-        console.log("UserId => ", userId);
         if (!userId) {
             return res.status(404).json({
                 status: "Failed",

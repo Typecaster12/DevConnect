@@ -17,8 +17,15 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useState } from "react";
 
 const PostCard = ({ post, onUpdate, onDelete }) => {
+    //states for post likes;
+    const [isLiked, setIsLiked] = useState(Boolean(post.isPostLiked));
+    const [likeCount, setLikeCount] = useState(post.likeCount ?? 0); //if data is undefined or null it will make it 0, so that ui never crashes even if we get undefined or null istead of number
+    const [isLiking, setIsLiking] = useState(false); //prevent from like spaming
+
+    console.log(post);
     const author = post?.author?.personalInfo;
     const firstName = author?.firstName ?? "";
     const lastName = author?.lastName ?? "";
