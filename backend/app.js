@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import { apiLimiter } from "./middleware/rateLimiters/userEndPointsLimiter.js";
 import { apiThrottle } from "./middleware/reqThrottel/userEndPThrottel.js";
 import followRouter from "./routes/follow.route.js";
+import likeRouter from "./routes/like.route.js";
 
 const app = express();
 const allowedOrigins = new Set(
@@ -47,6 +48,7 @@ app.use("/api", apiLimiter, apiThrottle);
 app.use("/auth", authRouter);
 app.use("/api", router);
 app.use("/user", followRouter);
+app.use("/post", likeRouter)
 
 //wildcard route;
 app.use((req, res) => {

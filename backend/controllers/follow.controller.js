@@ -59,6 +59,7 @@ export const followRelation = async (req, res) => {
         })
     } catch (err) {
         //to prevent simultaneous request's bug
+        //cannot reg things we have already registered;
         if (err.code === 11000) {
             return res.status(409).json({
                 status: "Failed",
