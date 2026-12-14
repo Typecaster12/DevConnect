@@ -7,6 +7,8 @@ import { getErrorMessage } from "../utils/errors.js";
 // import { token } from "morgan";
 
 //for new registration;
+const isProduction = process.env.NODE_ENV === "production";
+
 export const registerNewUser = async (req, res) => {
     try {
         const { firstName, lastName, username, email, password } = req.body;
@@ -152,8 +154,10 @@ export const userLogin = async (req, res) => {
         //now we only store refresh token inside http-only cookie
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true, //javascript on the client-side cannot read token;
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
+            // secure: process.env.NODE_ENV === "production",
+            secure: isProduction,
+            // sameSite: "strict",
+            sameSite: isProduction ? "none" : "lax",
             maxAge: 2 * 24 * 60 * 60 * 1000 //2d(same as expiresIn: 2d)
         });
 
@@ -309,8 +313,10 @@ export const refreshToken = async (req, res) => {
         //store new refresh token into cookie;
         res.cookie("refreshToken", newRefreshToken, {
             httpOnly: true, //javascript on the client-side cannot read token;
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
+            // secure: process.env.NODE_ENV === "production",
+            secure: isProduction,
+            // sameSite: "strict",
+            sameSite: isProduction ? "none" : "lax",
             maxAge: 2 * 24 * 60 * 60 * 1000 //2d(same as expiresIn: 2d)
         });
 
