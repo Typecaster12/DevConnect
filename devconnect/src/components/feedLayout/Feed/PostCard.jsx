@@ -17,15 +17,69 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { likePost } from "@/Api/likePost";
 import { useState } from "react";
 
-const PostCard = ({ post, onUpdate, onDelete }) => {
+const PostCard = ({ post, onUpdate, onDelete, accessToken }) => {
+    const [syncedLikeProps, setSyncedLikeProps] = useState(() => ({
+        postId: post._id,
+        isPostLiked: Boolean(post.isPostLiked),
+        likesCount: post.likesCount ?? 0,
+    }));
     //states for post likes;
-    const [isLiked, setIsLiked] = useState(Boolean(post.isPostLiked));
-    const [likeCount, setLikeCount] = useState(post.likeCount ?? 0); //if data is undefined or null it will make it 0, so that ui never crashes even if we get undefined or null istead of number
+    const [isLiked, setIsLiked] = useState(syncedLikeProps.isPostLiked); //for currentLogged User, work as tracker;
+    const [likeCount, setLikeCount] = useState(syncedLikeProps.likesCount); //if data is undefined or null it will make it 0, so that ui never crashes even if we get undefined or null istead of number
     const [isLiking, setIsLiking] = useState(false); //prevent from like spaming
 
-    console.log(post);
+    // console.log("post value: ", post)
+
+    const currentLikeProps = {
+        postId: post._id,
+        isPostLiked: Boolean(post.isPostLiked),
+        likesCount: post.likesCount ?? 0,
+    };
+    if (
+        syncedLikeProps.postId !== currentLikeProps.postId ||
+        syncedLikeProps.isPostLiked !== currentLikeProps.isPostLiked ||
+        syncedLikeProps.likesCount !== currentLikeProps.likesCount
+    ) {
+        setSyncedLikeProps(currentLikeProps);
+        setIsLiked(currentLikeProps.isPostLiked);
+        setLikeCount(currentLikeProps.likesCount);
+    }
+
+    //function to handle action;
+    const handleAction = async () => {
+        //prevent from like spaming;
+        if (isLiking) return;
+        setIsLiking(true); //stop spamming if clicked once, till any success or fail
+
+        //store the current like state before action;
+        const beforeActionLike = isLiked;
+        const beforeActionCount = likeCount;
+
+        //quick ui change according to user's action;
+        setIsLiked(!beforeActionLike); //if true => false
+        setLikeCount(beforeActionLike ? beforeActionCount - 1 : beforeActionCount + 1);
+        //fetch previous data, and if previously user liked the post, this time on action decrese the value, else inc
+
+        //request to backend;
+        try {
+            const result = await likePost(post._id, accessToken);
+            //if we get data, update the states;
+            if(result?.likeData){
+                setIsLiked(result?.likeData.isPostLiked);
+                setLikeCount(result?.likeData.likesCount);
+            }
+        } catch (err) {
+            console.error("Error while like action: ", err.message);
+            setIsLiked(beforeActionLike);
+            setLikeCount(beforeActionCount);
+        } finally {
+            setIsLiking(false);
+        }
+    }
+
     const author = post?.author?.personalInfo;
     const firstName = author?.firstName ?? "";
     const lastName = author?.lastName ?? "";
@@ -95,10 +149,20 @@ const PostCard = ({ post, onUpdate, onDelete }) => {
             <div className="mt-6 flex items-center gap-8 border-t pt-4">
                 <button
                     type="button"
-                    className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+                    onClick={handleAction}
+                    aria-pressed={isLiked}
+                    aria-label={`${isLiked ? "Unlike" : "Like"} post; ${likeCount} likes`}
+                    className={`flex items-center gap-2 text-sm transition-colors ${
+                        isLiked
+                            ? "text-red-500 hover:text-red-600"
+                            : "text-muted-foreground hover:text-red-500"
+                    }`}
                 >
-                    <Heart className="h-5 w-5" />
+                    <Heart
+                        className={`h-5 w-5 ${isLiked ? "fill-current" : ""}`}
+                    />
                     <span>Like</span>
+                    <span>{likeCount}</span>
                 </button>
                 <button
                     type="button"

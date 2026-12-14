@@ -3,7 +3,7 @@ import DeletePostDialog from "@/components/DialogBoxes/DeletePostDialog";
 import UpdatePostDialog from "@/components/DialogBoxes/UpdatePostDialog";
 import PostCard from "./PostCard";
 
-const FeedList = ({ posts, onDeleteUserPost, onUpdateUserPost }) => {
+const FeedList = ({ posts, onDeleteUserPost, onUpdateUserPost, accessToken }) => {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [selectedPostId, setSelectedPostId] = useState(null);
     const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
@@ -23,6 +23,7 @@ const FeedList = ({ posts, onDeleteUserPost, onUpdateUserPost }) => {
                         setSelectedPostId(post?._id);
                         setDeleteDialogOpen(true);
                     }}
+                    accessToken={accessToken}
                 />
             ))}
 

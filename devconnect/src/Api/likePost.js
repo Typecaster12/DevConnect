@@ -15,7 +15,6 @@ export const likePost = async (postId, accessToken) => {
             throw new Error(data.message || "Error occured during action")
         }
 
-        console.log(data.likeData);
         return data;
     } catch (err) {
         console.error("Unable to take any action", err);

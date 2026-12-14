@@ -86,6 +86,7 @@ const Feed = () => {
                             posts={posts}
                             onDeleteUserPost={handleDeletePost}
                             onUpdateUserPost={handleUpdatePost}
+                            accessToken={accessToken}
                         />
                     </div>
                 )}

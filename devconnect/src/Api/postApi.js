@@ -17,7 +17,7 @@ export const fetchUserPost = async (accessToken) => {
             throw new Error("Failed to fetch posts.");
         }
         const data = await response.json();
-        console.log("Data => ", data);
+        // console.log("Data => ", data);
         return data;
 
     } catch (error) {
